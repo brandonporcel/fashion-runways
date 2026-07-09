@@ -1,6 +1,7 @@
 "use server";
 
 import OpenAI from "openai";
+import { searchRunways as searchDb, curatorNote, getRunways } from "../../lib/runways"
 
 const client = new OpenAI({
   apiKey: process.env.GROQ_API_KEY,
@@ -8,45 +9,14 @@ const client = new OpenAI({
 });
 
 export async function searchRunways(userPrompt: string) {
-  const runways = [
-    {
-      title: "Alexander McQueen FW 1999",
-      brand: "Alexander McQueen",
-      year: 1999,
-      tags: ["dark", "gothic", "tailoring"],
-    },
-    {
-      title: "Dior HC SS 2007",
-      brand: "Dior",
-      year: 2007,
-      tags: ["romantic", "couture"],
-    },
-    {
-      title: "Comme des Garçons SS 1997",
-      brand: "Comme des Garçons",
-      year: 1997,
-      tags: ["avant-garde", "experimental"],
-    },
-    {
-      title: "Prada FW 1996",
-      brand: "Prada",
-      year: 1996,
-      tags: ["minimalism"],
-    },
-    {
-      title: "Yohji Yamamoto SS 2003",
-      brand: "Yohji Yamamoto",
-      year: 2003,
-      tags: ["black", "japanese", "oversized"],
-    },
-  ];
+  const runways = await getRunways();
 
   const prompt = `
 You are an assistant for a fashion runway website.
 
 You can ONLY recommend runways from this list.
 
-${JSON.stringify(runways)}
+${JSON.stringify(runways.map((r) => ({ title: r.title, brand: r.brand, year: r.year, tags: r.tags })))}
 
 The user says:
 
@@ -61,4 +31,10 @@ Return ONLY the title of the best runway.
   });
 
   return response.output_text;
+}
+
+export async function keywordSearch(query: string) {
+  const results = await searchDb(query);
+  const note = curatorNote(query, results);
+  return { results, note };
 }

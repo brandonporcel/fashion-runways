@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
-import type { Runway } from "../../lib/runway-data";
+import type { Runway } from "../../lib/types";
 
 type RunwayCardProps = {
   runway: Runway;

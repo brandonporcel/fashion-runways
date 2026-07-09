@@ -1,7 +1,7 @@
 "use client";
 
 import { RunwayCard } from "@/components/runway-card";
-import type { Runway } from "../../lib/runway-data";
+import type { Runway } from "../../lib/types";
 
 type ArchiveGridProps = {
   runways: Runway[];

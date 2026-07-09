@@ -1,13 +1,20 @@
-import { SiteHeader } from "@/components/site-header";
-import { RunwayArchive } from "@/components/runway-archive";
-import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header"
+import { RunwayArchive } from "@/components/runway-archive"
+import { SiteFooter } from "@/components/site-footer"
+import { getFeaturedRunways, DISCOVER_QUERIES, PLACEHOLDER_QUERIES } from "../../lib/runways"
 
-export default function Home() {
+export default async function Home() {
+  const featuredRunways = await getFeaturedRunways()
+
   return (
     <div className="min-h-dvh bg-background">
       <SiteHeader />
-      <RunwayArchive />
+      <RunwayArchive
+        initialRunways={featuredRunways}
+        discoverQueries={DISCOVER_QUERIES}
+        placeholderQueries={PLACEHOLDER_QUERIES}
+      />
       <SiteFooter />
     </div>
-  );
+  )
 }

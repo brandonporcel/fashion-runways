@@ -8,16 +8,22 @@ import { ArchiveGrid } from "@/components/archive-grid";
 import { LoadingState } from "@/components/loading-state";
 import { EmptyState } from "@/components/empty-state";
 import { RunwayModal } from "@/components/runway-modal";
-import {
-  RUNWAYS,
-  SURPRISE_QUERIES,
-  searchRunways,
-  curatorNote,
-  type Runway,
-} from "../../lib/runway-data";
+import type { Runway } from "../../lib/types";
+import { keywordSearch } from "@/app/actions";
+
 type Status = "idle" | "loading" | "results" | "empty";
 
-export function RunwayArchive() {
+type RunwayArchiveProps = {
+  initialRunways: Runway[];
+  discoverQueries: string[];
+  placeholderQueries: string[];
+};
+
+export function RunwayArchive({
+  initialRunways,
+  discoverQueries,
+  placeholderQueries,
+}: RunwayArchiveProps) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [results, setResults] = useState<Runway[]>([]);
@@ -26,52 +32,54 @@ export function RunwayArchive() {
 
   const resultsRef = useRef<HTMLDivElement>(null);
 
-  const runSearch = useCallback((raw: string) => {
-    const q = raw.trim();
-    if (!q) return;
+  const runSearch = useCallback(
+    async (raw: string) => {
+      const q = raw.trim();
+      if (!q) return;
 
-    setStatus("loading");
-    // Smoothly reveal the results area as the "AI" begins.
-    requestAnimationFrame(() => {
-      resultsRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
+      setStatus("loading");
+      requestAnimationFrame(() => {
+        resultsRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
       });
-    });
 
-    window.setTimeout(() => {
-      const matches = searchRunways(q);
-      if (matches.length === 0) {
-        setResults([]);
-        setStatus("empty");
-      } else {
-        setResults(matches);
-        setNote(curatorNote(q));
-        setStatus("results");
-      }
-    }, 1500);
-  }, []);
+      window.setTimeout(async () => {
+        const { results: matches, note: curatorNote } =
+          await keywordSearch(q);
+        if (matches.length === 0) {
+          setResults([]);
+          setStatus("empty");
+        } else {
+          setResults(matches);
+          setNote(curatorNote);
+          setStatus("results");
+        }
+      }, 1500);
+    },
+    []
+  );
 
-  const surprise = useCallback(() => {
+  const discover = useCallback(() => {
     const pick =
-      SURPRISE_QUERIES[Math.floor(Math.random() * SURPRISE_QUERIES.length)];
+      discoverQueries[Math.floor(Math.random() * discoverQueries.length)];
     setQuery(pick);
     runSearch(pick);
-  }, [runSearch]);
+  }, [runSearch, discoverQueries]);
 
   return (
     <main id="top">
-      {/* Hero + search */}
       <section className="mx-auto max-w-[1400px] px-5 pt-20 pb-4 sm:px-8 sm:pt-28">
         <HeroSearch
           query={query}
           onQueryChange={setQuery}
           onSearch={runSearch}
-          onSurprise={surprise}
+          onDiscover={discover}
+          placeholders={placeholderQueries}
         />
       </section>
 
-      {/* AI experience / results */}
       <div
         ref={resultsRef}
         className="mx-auto max-w-[1400px] scroll-mt-24 px-5 sm:px-8"
@@ -90,10 +98,8 @@ export function RunwayArchive() {
         )}
       </div>
 
-      {/* Archive */}
-      <ArchiveGrid runways={RUNWAYS.slice(0, 12)} onSelect={setSelected} />
+      <ArchiveGrid runways={initialRunways} onSelect={setSelected} />
 
-      {/* Modal */}
       <RunwayModal runway={selected} onClose={() => setSelected(null)} />
     </main>
   );

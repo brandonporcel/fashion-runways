@@ -257,29 +257,78 @@ export const RUNWAYS: Runway[] = [
   },
 ]
 
-export const SEARCH_SUGGESTIONS = [
-  'gothic runway from the 90s',
-  'minimalism 2000s',
-  'romantic silhouettes',
-  'early McQueen',
-  'Japanese designers',
-  'Belgian fashion',
-  'futuristic runway',
-  'couture',
-  'avant-garde',
+export const DISCOVER_QUERIES = [
+  "Early McQueen",
+  "Martin Margiela archive",
+  "Helmut Lang essentials",
+  "Yohji Yamamoto",
+  "Comme des Garçons",
+  "Rick Owens",
+  "Raf Simons",
+  "Issey Miyake",
+  "Jil Sander",
+  "Ann Demeulemeester",
+  "Dries Van Noten",
+  "Prada in the 90s",
+  "Belgian avant-garde",
+  "Japanese deconstruction",
+  "Dark romanticism",
+  "Minimalist tailoring",
+  "Futuristic silhouettes",
+  "Avant-garde experimentation",
+  "Experimental menswear",
+  "Quiet luxury before it was trendy",
+  "Power dressing",
+  "Deconstructed garments",
+  "Paris Fashion Week 1998",
+  "Runway shows that changed fashion",
+  "The 90s minimal movement",
+  "Milan in the early 2000s",
+  "London fashion from the 90s",
+  "90s Italian fashion",
+  "Sculptural silhouettes",
+  "Oversized proportions",
+  "Sharp tailoring",
+  "Draped fabric",
+  "Raw construction",
+  "Layered textiles",
+  "Military tailoring",
+  "Strong shoulders",
+  "Architectural fashion",
+  "Gothic runway",
+  "Romantic couture",
+  "Runway shows inspired by architecture",
+  "Collections with dramatic silhouettes",
+  "Futuristic collections",
+  "Monochromatic runways",
+  "The art of a good coat",
+  "Runway shows with great casting",
+  "Late night runway",
+  "Fashion as performance",
+  "Clothes as architecture",
+  "The power of a black suit",
+  "Runway finales that shook the room",
 ]
 
-export const SURPRISE_QUERIES = [
-  'Avant-garde tailoring from the late 90s',
-  'Belgian minimalism',
-  'Romantic couture',
-  'Japanese designers before 2010',
-  'Dark runway collections',
-  'Futuristic fashion from the 2000s',
-  'Early Alexander McQueen',
-  'Helmut Lang essentials',
-  'Martin Margiela archive',
-  'Experimental silhouettes',
+export const PLACEHOLDER_QUERIES = [
+  "Search for early McQueen...",
+  "Search for dark romanticism...",
+  "Search for Belgian designers...",
+  "Search for 90s Prada...",
+  "Search for romantic couture...",
+  "Search for Japanese fashion...",
+  "Search for Helmut Lang...",
+  "Search for minimalist tailoring...",
+  "Search for avant-garde collections...",
+  "Search for Margiela archive...",
+  "Search for futuristic silhouettes...",
+  "Search for Paris Fashion Week...",
+  "Search for Yohji Yamamoto...",
+  "Search for Issey Miyake...",
+  "Search for experimental menswear...",
+  "Search for power tailoring...",
+  "Search for sculptural fashion...",
+  "Search for quiet luxury...",
 ]
 
 // Map loose natural-language terms to structured tags/keywords.
@@ -356,27 +405,144 @@ export function searchRunways(query: string): Runway[] {
   return matches.slice(0, 3)
 }
 
-// A short editorial interpretation of the query, curator-style.
-export function curatorNote(query: string): string {
+function detectDesigners(q: string): string[] {
+  const designers: [RegExp, string][] = [
+    [/\bmcqueen|alexander\s+mcqueen\b/, "Alexander McQueen"],
+    [/\bmargiela|marty\s*margiela|martin\s+margiela\b/, "Martin Margiela"],
+    [/\bhelmut\s+lang\b/, "Helmut Lang"],
+    [/\bjil\s+sander\b/, "Jil Sander"],
+    [/\byohji|yamamoto\b/, "Yohji Yamamoto"],
+    [/\bkawakubo|comme\s+des|cdg\b/, "Rei Kawakubo"],
+    [/\bmiyake|issey\b/, "Issey Miyake"],
+    [/\bprada\b/, "Prada"],
+    [/\bann\s+demeulemeester\b/, "Ann Demeulemeester"],
+    [/\braf\s+simons\b/, "Raf Simons"],
+    [/\brick\s+owens\b/, "Rick Owens"],
+    [/\bdries|van\s+noten\b/, "Dries Van Noten"],
+    [/\bbalenciaga\b/, "Balenciaga"],
+  ]
+  return designers
+    .filter(([re]) => re.test(q))
+    .map(([, name]) => name)
+}
+
+function detectDecade(q: string): string | null {
+  if (/late\s*90s|late\s*1990s/.test(q)) return "late 90s"
+  if (/early\s*90s|early\s*1990s/.test(q)) return "early 90s"
+  if (/\b90s\b|1990s/.test(q)) return "the 90s"
+  if (/early\s*2000s/.test(q)) return "the early 2000s"
+  if (/2000s/.test(q)) return "the 2000s"
+  if (/2010s/.test(q)) return "the 2010s"
+  return null
+}
+
+function detectMoods(q: string): string[] {
+  const moodMap: [RegExp, string][] = [
+    [/\b(dark|gothic)\b/, "dark romanticism"],
+    [/\bromantic\b/, "romantic couture"],
+    [/\b(minimal|minimalist)\b/, "minimalist tailoring"],
+    [/\b(avant|experimental)\b/, "avant-garde experimentation"],
+    [/\bjapanese\b/, "Japanese deconstruction"],
+    [/\b(belgian|belgium)\b/, "Belgian avant-garde"],
+    [/\b(futuristic|future)\b/, "futuristic silhouettes"],
+    [/\b(tailor)\b/, "sharp tailoring"],
+    [/\bmilitary\b/, "military tailoring"],
+    [/\boversized\b/, "oversized silhouettes"],
+    [/\bcouture\b/, "haute couture"],
+    [/\bmenswear\b/, "experimental menswear"],
+    [/\barchitecture|architectural\b/, "architectural fashion"],
+    [/\bluxury\b/, "quiet luxury"],
+    [/\bparis\b/, "Parisian fashion"],
+    [/\bmilan\b/, "Italian fashion"],
+    [/\blondon\b/, "London fashion"],
+    [/\brunway\b/, "runway craftsmanship"],
+    [/\bcollection\b/, "collection curation"],
+    [/\bstrong\s*shoulders\b/, "power tailoring"],
+    [/\blayer\b/, "textural layering"],
+    [/\bdraped?\b/, "draped silhouettes"],
+    [/\bdeconstruc\b/, "deconstruction"],
+    [/\bsculptural\b/, "sculptural forms"],
+    [/\braw\b/, "raw construction"],
+    [/\bfabric|material\b/, "material innovation"],
+  ]
+  return moodMap
+    .filter(([re]) => re.test(q))
+    .map(([, mood]) => mood)
+}
+
+function detectEra(q: string): string {
+  const decade = detectDecade(q)
+  if (decade) return ` from ${decade}`
+  return ""
+}
+
+function pickNouns(moods: string[]): string {
+  if (moods.length === 0) return "a distinct aesthetic"
+  if (moods.length === 1) return moods[0]
+  return moods.slice(0, 2).join(" and ")
+}
+
+export function curatorNote(
+  query: string,
+  results: { designer: string; brand: string; year: number; title: string }[] = []
+): string {
   const q = query.toLowerCase()
-  const moods: string[] = []
-  if (/dark|gothic/.test(q)) moods.push('dark, theatrical silhouettes')
-  if (/romantic/.test(q)) moods.push('a romantic sensibility')
-  if (/minimal/.test(q)) moods.push('restrained, essential minimalism')
-  if (/avant|experimental/.test(q)) moods.push('avant-garde experimentation')
-  if (/japanese/.test(q)) moods.push('Japanese design philosophy')
-  if (/belgian|belgium/.test(q)) moods.push('the Belgian avant-garde')
-  if (/futuristic|future/.test(q)) moods.push('a futuristic, architectural edge')
-  if (/tailor/.test(q)) moods.push('precise tailoring')
+  const designers = detectDesigners(q)
+  const moods = detectMoods(q)
+  const era = detectEra(q)
 
-  const era = /90s|1990s/.test(q)
-    ? ' with late-90s influences'
-    : /2000s/.test(q)
-      ? ' rooted in the 2000s'
-      : ''
+  const matchedDesigners = [...new Set(results.map((r) => r.designer))]
+  const matchedYears = [...new Set(results.map((r) => r.year))].sort()
+  const decadeLabel =
+    matchedYears.length >= 2
+      ? (() => {
+          const earliest = matchedYears[0]
+          const latest = matchedYears[matchedYears.length - 1]
+          const decadeStart = Math.floor(earliest / 10) * 10
+          const decadeEnd = Math.floor(latest / 10) * 10
+          return decadeStart === decadeEnd
+            ? `the ${decadeStart}s`
+            : `${decadeStart}s and ${decadeEnd}s`
+        })()
+      : matchedYears.length === 1
+        ? `${matchedYears[0]}`
+        : null
 
-  const interest =
-    moods.length > 0 ? moods.slice(0, 3).join(', ') : 'a distinct, considered aesthetic'
+  const who = designers.length > 0 ? designers.join(" and ") : matchedDesigners.length > 0 ? matchedDesigners.join(" and ") : null
+  const what = pickNouns(moods)
 
-  return `I interpreted your search as an interest in ${interest}${era}. I searched through the archive and selected the runway shows that best capture that mood.`
+  const parts: string[] = []
+
+  if (who) {
+    parts.push(`You seem drawn to ${who}'s work`)
+  } else {
+    parts.push(`Your search suggests an interest in ${what}${era}`)
+  }
+
+  if (who && moods.length > 0) {
+    parts.push(`particularly ${what}`)
+  }
+
+  if (decadeLabel) {
+    parts.push(`across ${decadeLabel}`)
+  }
+
+  let opening: string
+  if (parts.length === 1) {
+    opening = `${parts[0]}.`
+  } else if (parts.length === 2) {
+    opening = `${parts[0]}, ${parts[1]}.`
+  } else {
+    opening = `${parts[0]}, ${parts[1]}, across ${parts[2]}.`
+  }
+
+  const tailoringMention = moods.some((m) => /tailoring|silhouette|drap/.test(m))
+    ? moods.find((m) => /tailoring/.test(m))
+    : null
+
+  if (tailoringMention && who) {
+    return `${opening} The archive shows that best represent that vision ${era ? `from ${era.trimStart()} ` : ""}are here for you.`
+  }
+
+  return `${opening} I searched the archive and selected the shows that best capture that sensibility.`
 }

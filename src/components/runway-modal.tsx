@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import Image from "next/image";
 import { X, MapPin } from "lucide-react";
 import { YoutubeIcon } from "@/components/brand-icons";
-import type { Runway } from "../../lib/runway-data";
+import type { Runway } from "../../lib/types";
 
 type RunwayModalProps = {
   runway: Runway | null;
