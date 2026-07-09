@@ -1,40 +1,13 @@
-"use client";
-
-import { useState } from "react";
-import { searchRunways } from "./actions";
+import { SiteHeader } from "@/components/site-header";
+import { RunwayArchive } from "@/components/runway-archive";
+import { SiteFooter } from "@/components/site-footer";
 
 export default function Home() {
-  const [query, setQuery] = useState("");
-  const [result, setResult] = useState("");
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-
-    const response = await searchRunways(query);
-
-    setResult(response);
-  }
-
   return (
-    <main
-      style={{
-        display: "grid",
-        placeItems: "center",
-        height: "100vh",
-        gap: 20,
-      }}
-    >
-      <form onSubmit={handleSubmit}>
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search..."
-        />
-
-        <button>Ask AI</button>
-      </form>
-
-      <pre>{result}</pre>
-    </main>
+    <div className="min-h-dvh bg-background">
+      <SiteHeader />
+      <RunwayArchive />
+      <SiteFooter />
+    </div>
   );
 }
